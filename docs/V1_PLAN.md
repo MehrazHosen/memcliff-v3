@@ -7,7 +7,7 @@ explanation of it, and a report.
 
 | # | Step | Who | Status |
 | --- | --- | --- | --- |
-| 0 | Machine: lab workstation ws-26. Email sent to ask if the course gives a VM; if it does, re-run there with the same commands | Mehraz | done |
+| 0 | Machine: lab workstation ws-26. The instructor confirmed (26 Oct) there is no course VM and a lab workstation is fine; the report must document the system configuration and resources (`docs/V1_SYSTEM_CONFIG.md`) | Mehraz | done |
 | 1 | Repo, docs, Dockerfile, runner, analysis code, unit tests | Claude | done |
 | 2 | Smoke test of the whole pipeline (Docker build, memory caps, analysis) on a test machine | Claude | done |
 | 3 | Put the code on the machine | Mehraz | done |
