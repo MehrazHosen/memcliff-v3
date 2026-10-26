@@ -103,18 +103,18 @@ class Sampler(threading.Thread):
         self.cgroup = cgroup
         self.interval = interval
         self.rows = []
-        self._stop = threading.Event()
+        self._stop_event = threading.Event()
 
     def run(self):
-        while not self._stop.is_set():
+        while not self._stop_event.is_set():
             try:
                 self.rows.append(self.cgroup.snapshot(light=True))
             except Exception:
                 pass
-            self._stop.wait(self.interval)
+            self._stop_event.wait(self.interval)
 
     def stop(self):
-        self._stop.set()
+        self._stop_event.set()
         self.join(timeout=5)
 
 
