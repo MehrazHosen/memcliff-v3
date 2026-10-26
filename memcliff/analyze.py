@@ -64,6 +64,8 @@ def summarize(runs):
         pp_q1, pp_med, pp_q3 = quartiles(col("pp_tps"))
         b_q1, b_med, b_q3 = quartiles(col("tg_reread_bytes_per_token", 1.0 / model_bytes))
         _, disk_med, _ = quartiles(col("tg_bytes_per_token", 1.0 / model_bytes))
+        _, write_med, _ = quartiles([r["phases"]["tg"]["wbytes"] / float(r["phases"]["tg"]["tokens"]) / model_bytes
+                                     for r in ok if r.get("phases", {}).get("tg", {}).get("tokens")])
         _, mf_med, _ = quartiles(col("tg_majfault_per_token"))
         _, rf_med, _ = quartiles(col("tg_refault_file_per_token"))
         _, psi_med, _ = quartiles(col("tg_psi_some_frac"))
@@ -72,6 +74,7 @@ def summarize(runs):
             "mode": mode, "cap_label": label,
             "cap_frac": rs[0]["cap_frac"],
             "cap_gib": None if rs[0]["cap_bytes"] is None else rs[0]["cap_bytes"] / GiB,
+            "model_gib": model_bytes / GiB,
             "n_runs": len(rs), "n_ok": len(ok),
             "n_oom": sum(r["status"] == "oom" for r in rs),
             "n_timeout": sum(r["status"] == "timeout" for r in rs),
@@ -81,6 +84,7 @@ def summarize(runs):
             "tg_reread_per_token_x_model_median": b_med,
             "tg_reread_per_token_x_model_q1": b_q1, "tg_reread_per_token_x_model_q3": b_q3,
             "tg_disk_read_per_token_x_model_median": disk_med,
+            "tg_disk_write_per_token_x_model_median": write_med,
             "tg_majfaults_per_token_median": mf_med,
             "tg_file_refaults_per_token_median": rf_med,
             "tg_psi_some_frac_median": psi_med,
@@ -120,7 +124,7 @@ def _plain_number(y, _pos=None):
     return "%g" % float("%.2g" % y)
 
 
-def _line_plot(rows, key_med, key_q1, key_q3, ylabel, title, path, logy=False, reference=None):
+def _line_plot(rows, key_med, key_q1, key_q3, ylabel, title, path, logy=False, reference=None, extra=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -163,6 +167,10 @@ def _line_plot(rows, key_med, key_q1, key_q3, ylabel, title, path, logy=False, r
         ax.yaxis.set_major_formatter(FuncFormatter(_plain_number))
         ax.yaxis.set_minor_formatter(FuncFormatter(lambda y, p: ""))
 
+    if extra:
+        xs, ys, text = extra
+        ax.plot(xs, ys, color=INK_2, linewidth=1.2, linestyle=(0, (2, 2)), label=text)
+
     for y, text in (reference or []):
         ax.axhline(y, color=INK_2, linewidth=1, linestyle=(0, (4, 3)))
         ax.annotate(text, (0.01, y), xycoords=ax.get_yaxis_transform(), xytext=(0, 4),
@@ -179,11 +187,13 @@ def _line_plot(rows, key_med, key_q1, key_q3, ylabel, title, path, logy=False, r
     ax.set_ylabel(ylabel, color=INK, fontsize=10)
     fig.suptitle(title, color=INK, fontsize=11, x=0.01, ha="left", fontweight="bold")
     # Legend in its own row under the title, so it never covers data.
-    fig.legend(*ax.get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(0.01, 0.95),
-               ncol=3, frameon=False, fontsize=8.5)
-    fig.text(0.01, 0.01, "Dots: median of repeated runs. Bars: middle 50% of runs. x: every run failed at that cap.",
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.01, 0.95),
+               ncol=2 if len(labels) > 3 else 3, frameon=False, fontsize=8.5)
+    fig.text(0.01, 0.01, "Dots: median of 5 runs. Bars: middle 50% of runs. x: every run failed at that cap.\n"
+             "Where lines overlap, the modes gave the same result.",
              fontsize=7.5, color=INK_2)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.91))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.88))
     fig.savefig(path, facecolor=SURFACE)
     plt.close(fig)
 
@@ -194,11 +204,20 @@ def make_figures(rows, folder):
     _line_plot(rows, "tg_tps_median", "tg_tps_q1", "tg_tps_q3", "Generation speed (tokens/s, log scale)",
                "Generation speed falls as the memory cap shrinks",
                os.path.join(fig_dir, "tg_speed.png"), logy=True)
+    extra = None
+    base = [r for r in rows if r["mode"] == "mmap-noswap" and r["cap_frac"] is None and r["mem_peak_gib_median"]]
+    model_gib = next((r["model_gib"] for r in rows if r.get("model_gib")), None)
+    if base and model_gib:
+        # Memory the run needs besides the weights (buffers, KV cache), measured with no cap.
+        overhead = max(0.0, base[0]["mem_peak_gib_median"] - model_gib) / model_gib
+        xs = [x / 100.0 for x in range(30, 116)]
+        ys = [min(1.0, max(0.0, 1.0 - (x - overhead))) for x in xs]
+        extra = ([x * 100 for x in xs], ys, "best possible cache (keeps a fixed part of the model)")
     _line_plot(rows, "tg_reread_per_token_x_model_median", "tg_reread_per_token_x_model_q1",
                "tg_reread_per_token_x_model_q3", "Re-read per generated token (x model size)",
                "How much evicted memory must come back for each new token",
                os.path.join(fig_dir, "tg_reread.png"),
-               reference=[(1.0, "whole model re-read every token")])
+               reference=[(1.0, "whole model re-read every token")], extra=extra)
     _line_plot(rows, "pp_tps_median", "pp_tps_q1", "pp_tps_q3", "Prompt speed (tokens/s, log scale)",
                "Prompt processing speed vs memory cap",
                os.path.join(fig_dir, "pp_speed.png"), logy=True)

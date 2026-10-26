@@ -7,15 +7,15 @@ explanation of it, and a report.
 
 | # | Step | Who | Status |
 | --- | --- | --- | --- |
-| 0 | Machine: start on the lab workstation (Linux + Docker). Email sent to ask if the course gives a VM; if it does, re-run there with the same commands | Mehraz | in progress |
+| 0 | Machine: lab workstation ws-26. Email sent to ask if the course gives a VM; if it does, re-run there with the same commands | Mehraz | done |
 | 1 | Repo, docs, Dockerfile, runner, analysis code, unit tests | Claude | done |
 | 2 | Smoke test of the whole pipeline (Docker build, memory caps, analysis) on a test machine | Claude | done |
-| 3 | Clone the repo on the machine; `python3 -m memcliff.check_env`; push or paste the output | Mehraz | to do |
-| 4 | Build the image; download the model | Mehraz | to do |
-| 5 | Pilot run (`--pilot`); push results; Claude checks them | Mehraz, then Claude | to do |
-| 6 | Full sweep (a few hours, runs alone) | Mehraz | to do |
-| 7 | Analysis: figures and the explanation of the curves | Claude | to do |
-| 8 | Report: outline and drafts from Claude, final text by Mehraz | both | to do |
+| 3 | Put the code on the machine | Mehraz | done |
+| 4 | Build the image; download the model | Mehraz | done |
+| 5 | Pilot run (skipped; the full sweep worked first time, after Mehraz's Sampler fix) | Mehraz | done |
+| 6 | Full sweep: 141 runs on 26 Oct 2026, `results/v1-course/ws-26/` | Mehraz | done |
+| 7 | Analysis: figures and the explanation of the curves, see `docs/V1_FINDINGS.md` | Claude | done |
+| 8 | Report: outline and drafts from Claude, final text by Mehraz | both | next |
 | 9 | Final check against the course rules; submit | both | to do |
 
 ## Smoke test (step 2, done 2026-10-26)
