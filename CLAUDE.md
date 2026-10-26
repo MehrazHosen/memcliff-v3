@@ -30,8 +30,9 @@ student, ML/LLM background). Claude leads the technical work; Mehraz runs the ex
 
 1. **Real measurements only.** Every number in `results/` must come from a run on Mehraz's
    machine. Never invent, edit or "fix" values in `runs.jsonl`. A bad run is re-run, not edited.
-2. **The report is Mehraz's.** Help with structure, explanations and drafts, but he writes the
-   final text in his own words and must understand every line. Check the course AI-use policy.
+2. **Report and AI use.** The instructor (Dr. Siddula) allows AI help for writing the report,
+   as long as it is simple, easy to understand and accurate. Mehraz reviews and approves every
+   line and must be able to explain it. Every number in the report must trace back to `results/`.
 3. **Shared machines.** On a lab workstation, do not change system settings (swap, sysctl,
    kernel options) and do not use the global `drop_caches` without asking Mehraz first.
    The default page-cache method (`"page_cache": "file"`) only touches the model file.

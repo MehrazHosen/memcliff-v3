@@ -15,7 +15,7 @@ explanation of it, and a report.
 | 5 | Pilot run (skipped; the full sweep worked first time, after Mehraz's Sampler fix) | Mehraz | done |
 | 6 | Full sweep: 141 runs on 26 Oct 2026, `results/v1-course/ws-26/` | Mehraz | done |
 | 7 | Analysis: figures and the explanation of the curves, see `docs/V1_FINDINGS.md` | Claude | done |
-| 8 | Report: outline and drafts from Claude, final text by Mehraz | both | next |
+| 8 | Report: AI help allowed by the instructor if simple and accurate. Code and graph walkthrough with Mehraz first, then Claude drafts, Mehraz reviews and approves | both | next |
 | 9 | Final check against the course rules; submit | both | to do |
 
 ## Smoke test (step 2, done 2026-10-26)
