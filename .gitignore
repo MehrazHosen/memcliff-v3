@@ -1,0 +1,18 @@
+# Models are large and can be downloaded again
+models/*
+!models/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs from nohup
+sweep.log
+nohup.out
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
