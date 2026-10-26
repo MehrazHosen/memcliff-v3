@@ -7,8 +7,7 @@ explanation of it, and a report.
 
 | # | Step | Who | Status |
 | --- | --- | --- | --- |
-| 0a | Check syllabus / course page: deadline, report format and length, individual or group, proposal needed? | Mehraz | to do |
-| 0b | Pick the machine: course VM if the course gives one, otherwise the lab workstation | Mehraz | to do |
+| 0 | Machine: start on the lab workstation (Linux + Docker). Email sent to ask if the course gives a VM; if it does, re-run there with the same commands | Mehraz | in progress |
 | 1 | Repo, docs, Dockerfile, runner, analysis code, unit tests | Claude | done |
 | 2 | Smoke test of the whole pipeline (Docker build, memory caps, analysis) on a test machine | Claude | done |
 | 3 | Clone the repo on the machine; `python3 -m memcliff.check_env`; push or paste the output | Mehraz | to do |
