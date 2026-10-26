@@ -1,0 +1,10 @@
+   0.166 llama-bench: benchmark 1/2: starting
+   1.844 llama-bench: benchmark 1/2: warmup prompt run
+   2.329 llama-bench: benchmark 1/2: prompt run 1/3
+   2.810 llama-bench: benchmark 1/2: prompt run 2/3
+   3.293 llama-bench: benchmark 1/2: prompt run 3/3
+   3.776 llama-bench: benchmark 2/2: starting
+   3.789 llama-bench: benchmark 2/2: warmup generation run
+   3.833 llama-bench: benchmark 2/2: generation run 1/3
+   5.225 llama-bench: benchmark 2/2: generation run 2/3
+   6.619 llama-bench: benchmark 2/2: generation run 3/3
