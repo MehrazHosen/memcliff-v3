@@ -75,9 +75,11 @@ If it stops for any reason, run the same command again. Finished runs are skippe
 **Step 6. Summary and figures**
 
 ```bash
-pip install matplotlib        # once
-python3 -m memcliff.analyze results/v1-course/$(hostname)
+python3 -m venv .venv && .venv/bin/pip install matplotlib     # once
+.venv/bin/python -m memcliff.analyze results/v1-course/$(hostname)
 ```
+
+(A venv is needed on Ubuntu 23.04 and newer, where plain `pip install` is blocked.)
 
 **Step 7. Save the results to GitHub**
 
